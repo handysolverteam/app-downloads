@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>HandySolver — Admin</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo"><span>h<b>s</b></span></div><span class="t">HandySolver · Admin</span>
+    <span class="sp"></span>
+    <a class="btn small" href="index.html">View public page</a>
+    <button class="btn small" id="out" hidden>Sign out</button>
+  </header>
+  <div id="demo" class="demo" hidden>Demo mode: not connected to a database yet. Any email and password signs you in, and changes stay only in this browser.</div>
+  <div id="view"></div>
+</div>
+<script type="module">
+import { $, el, demo, URL_FIELDS, currentAdmin, signIn, signOut, listAllApps, saveApp, deleteApp } from "./lib.js";
+
+const view = $("#view");
+$("#demo").hidden = !demo;
+const msg = (text, cls = "muted") => el("p", { class: cls, text });
+
+/* ---------- sign in ---------- */
+function showLogin(error) {
+  $("#out").hidden = true;
+  const email = el("input", { type: "email", required: true, autocomplete: "username", placeholder: "admin@example.com" });
+  const pass = el("input", { type: "password", required: true, autocomplete: "current-password" });
+  const err = el("p", { class: "err", text: error || "" });
+  const go = el("button", { class: "btn primary", type: "submit", text: "Sign in" });
+  const form = el("form", {}, el("label", { text: "Email" }, email), el("label", { text: "Password" }, pass), err, go);
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); go.disabled = true; err.textContent = "";
+    try { await signIn(email.value.trim(), pass.value); await boot(); }
+    catch (x) { err.textContent = x.message; go.disabled = false; }
+  });
+  view.replaceChildren(el("div", { class: "panel login" }, el("h2", { text: "Admin sign in" }), form));
+}
+
+/* ---------- app list + form ---------- */
+const LABELS = {
+  windows_url: "Windows installer link (.exe)", mac_arm_url: "Mac, Apple silicon link (.dmg)", mac_intel_url: "Mac, Intel link (.dmg)",
+  linux_deb_url: "Linux .deb link", linux_appimage_url: "Linux AppImage link",
+};
+
+async function showAdmin(admin) {
+  $("#out").hidden = false;
+  let apps = [];
+  try { apps = await listAllApps(); } catch (e) { view.replaceChildren(msg("Could not load the apps: " + e.message, "err")); return; }
+
+  const table = el("table", {},
+    el("thead", {}, el("tr", {}, ["Order", "App", "Version", "Status", ""].map((h) => el("th", { text: h })))),
+    el("tbody", {}, apps.map((a) => el("tr", {},
+      el("td", { text: String(a.sort_order) }),
+      el("td", { text: a.name }),
+      el("td", { text: a.version || "—" }),
+      el("td", {}, el("span", { class: "badge" + (a.published ? "" : " draft"), text: a.published ? "Published" : "Hidden" })),
+      el("td", { class: "act" },
+        el("button", { class: "btn small", text: "Edit", onclick: () => edit(a) }),
+        el("button", { class: "btn small danger", text: "Delete", onclick: async () => {
+          if (!confirm('Delete "' + a.name + '"? This cannot be undone.')) return;
+          try { await deleteApp(a.id); await boot(); } catch (e) { alert(e.message); }
+        } }))))));
+
+  const listPanel = el("div", { class: "panel" },
+    el("div", { class: "top" }, el("h2", { text: "Apps" }), el("span", { style: "flex:1" }),
+      el("button", { class: "btn small primary", text: "+ Add app", onclick: () => edit(null) })),
+    apps.length ? table : msg("No apps yet. Add the first one."),
+    msg("Signed in as " + admin.email));
+  view.replaceChildren(listPanel, el("div", { id: "form" }));
+}
+
+function edit(app) {
+  const a = app || { published: true, sort_order: 100 };
+  const f = {};
+  const text = (name, label, opts = {}) => (f[name] = el("input", { type: "text", value: a[name] ?? "", maxlength: opts.max || 200, placeholder: opts.ph || "" }), el("label", { text: label }, f[name]));
+  const area = (name, label, ph) => (f[name] = el("textarea", { rows: 5, maxlength: 4000, placeholder: ph || "" }), f[name].value = a[name] ?? "", el("label", { text: label }, f[name]));
+  f.published = el("input", { type: "checkbox" }); f.published.checked = !!a.published;
+  f.sort_order = el("input", { type: "number", value: String(a.sort_order ?? 100) });
+  const err = el("p", { class: "err" });
+  const save = el("button", { class: "btn primary", type: "submit", text: app ? "Save changes" : "Add app" });
+  const form = el("form", {},
+    el("div", { class: "row" }, text("name", "App name", { max: 80 }), text("version", "Version", { max: 40, ph: "0.1.0" })),
+    area("description", "Short description (one or two lines)"),
+    el("div", { class: "row" }, URL_FIELDS.map((k) => text(k, LABELS[k], { max: 600, ph: "https://…" }))),
+    area("instructions", "First-time steps (one step per line, shown under “How to open it”)"),
+    el("div", { class: "row" },
+      el("label", { text: "Order on the page (small number = first)" }, f.sort_order),
+      el("label", { class: "check" }, f.published, "Show on the public page")),
+    err,
+    el("div", { class: "actions" }, save, el("button", { class: "btn", type: "button", text: "Cancel", onclick: () => $("#form").replaceChildren() })));
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault(); err.textContent = ""; save.disabled = true;
+    const row = { id: app && app.id };
+    for (const k of Object.keys(f)) row[k] = f[k].type === "checkbox" ? f[k].checked : f[k].value;
+    try { await saveApp(row); await boot(); }
+    catch (x) { err.textContent = x.message; save.disabled = false; }
+  });
+  $("#form").replaceChildren(el("div", { class: "panel" }, el("h2", { text: app ? "Edit " + app.name : "Add an app" }), form));
+  $("#form").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+/* ---------- start ---------- */
+async function boot() {
+  try {
+    const admin = await currentAdmin();
+    if (!admin) return showLogin();
+    if (admin.notAdmin) {
+      $("#out").hidden = false;
+      return view.replaceChildren(el("div", { class: "panel" }, msg("This account (" + admin.email + ") is not an admin, so it cannot change anything.", "err")));
+    }
+    await showAdmin(admin);
+  } catch (e) { view.replaceChildren(msg("Something went wrong: " + e.message, "err")); }
+}
+$("#out").addEventListener("click", async () => { await signOut(); await boot(); });
+boot();
+</script>
+</body>
+</html>
