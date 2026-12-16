@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HandySolver — Download our apps</title>
+<meta name="description" content="Download HandySolver desktop apps for Windows, macOS and Linux.">
+<style>
+  :root{--bg:#0b0b0d;--panel:#141417;--panel2:#1a1a1f;--line:#26262d;--text:#f3f3f5;--muted:#9a9aa6;--accent:#ff5a1f;--accent2:#ff7a45}
+  *{box-sizing:border-box}
+  html{color-scheme:dark}
+  body{margin:0;background:radial-gradient(1100px 520px at 50% -140px,#2a140b 0%,var(--bg) 62%) no-repeat,var(--bg);
+    color:var(--text);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;min-height:100vh}
+  .wrap{max-width:980px;margin:0 auto;padding:40px 22px 72px}
+  header{display:flex;align-items:center;gap:12px;margin-bottom:48px}
+  .logo{width:38px;height:38px;border-radius:10px;background:#000;display:grid;place-items:center;font-weight:800;border:1px solid var(--line);letter-spacing:-.04em}
+  .logo b{color:var(--accent)}
+  header span{font-weight:650;letter-spacing:-.01em}
+  h1{font-size:clamp(30px,5vw,46px);line-height:1.1;letter-spacing:-.03em;margin:0 0 10px}
+  .lead{color:var(--muted);font-size:18px;max-width:54ch;margin:0 0 36px}
+  .btn{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;border-radius:11px;border:1px solid var(--line);
+    background:var(--panel2);color:var(--text);text-decoration:none;font-weight:600;font-size:15px;transition:transform .12s,border-color .12s}
+  .btn:hover{transform:translateY(-1px);border-color:#3a3a44}
+  .btn small{font-weight:500;opacity:.7}
+  .btn.primary{background:linear-gradient(180deg,var(--accent2),var(--accent));border-color:transparent;color:#1a0a03;padding:14px 22px;font-size:16px;
+    box-shadow:0 8px 28px -10px rgba(255,90,31,.7)}
+  .btn.primary:hover{filter:brightness(1.06)}
+  .btn.off{opacity:.45;pointer-events:none}
+  .app{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:26px;margin-bottom:22px}
+  .app h2{margin:0 0 4px;font-size:26px;letter-spacing:-.02em}
+  .app .tag{color:var(--muted);margin:0 0 18px}
+  .top{display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:6px}
+  .meta{color:var(--muted);font-size:14px;min-height:21px}
+  .err{color:#ffb4a0}
+  .os{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-top:22px}
+  .card{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .card.me{border-color:rgba(255,90,31,.55);box-shadow:0 0 0 1px rgba(255,90,31,.25) inset}
+  .card h3{margin:0;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pill{font-size:10.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--accent2);background:rgba(255,90,31,.12);border-radius:999px;padding:3px 8px}
+  .card p{margin:0;color:var(--muted);font-size:13.5px}
+  .links{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+  .links .btn{padding:10px 12px;font-size:14px}
+  details{border-top:1px solid var(--line);margin-top:18px;padding-top:2px}
+  summary{cursor:pointer;padding:12px 0 8px;font-weight:600;color:#d6d6de;list-style:none;display:flex;justify-content:space-between}
+  summary::-webkit-details-marker{display:none}
+  summary::after{content:"+";color:var(--muted);font-size:20px;line-height:1}
+  details[open] summary::after{content:"–"}
+  .how h4{margin:14px 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.07em;color:var(--muted)}
+  .how ol{margin:0;padding-left:20px;color:#c9c9d2;font-size:14.5px}
+  .how li{margin:5px 0}
+  code{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:2px 6px;font-size:13px;color:#ffd9c9;word-break:break-all}
+  footer{margin-top:34px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><div class="logo"><span>h<b>s</b></span></div><span>HandySolver</span></header>
+  <h1>Download our apps</h1>
+  <p class="lead">Desktop apps for Windows, macOS and Linux. Pick your app, then your system.</p>
+  <div id="apps"></div>
+  <footer>Sign in with the same account you use on the website. Questions? Ask your admin.</footer>
+</div>
+
+<script>
+(function () {
+  var NAMES = { windows: "Windows", mac: "macOS", linux: "Linux" };
+  var HINTS = {
+    windows: "Windows 10 or 11, 64-bit.",
+    mac: "Apple silicon (M1 to M4) or Intel. Not sure? Apple menu, About This Mac.",
+    linux: "64-bit. The .deb is easiest on Ubuntu and Debian."
+  };
+
+  function detect() {
+    var p = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    var ua = navigator.userAgent || "";
+    if (/win/i.test(p) || /Windows/.test(ua)) return "windows";
+    if (/mac/i.test(p) || /Macintosh/.test(ua)) return "mac";
+    if (/Android/.test(ua)) return "other";
+    if (/linux|x11/i.test(p) || /Linux|X11/.test(ua)) return "linux";
+    return "other";
+  }
+  var me = detect();
+
+  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+  function size(b) { return b > 1048576 ? Math.round(b / 1048576) + " MB" : Math.round(b / 1024) + " KB"; }
+  function osOf(n) { return /\.exe$/i.test(n) ? "windows" : /\.dmg$/i.test(n) ? "mac" : /\.(deb|AppImage)$/i.test(n) ? "linux" : null; }
+  function label(n) {
+    if (/\.exe$/i.test(n)) return "Installer (.exe)";
+    if (/arm64\.dmg$/i.test(n)) return "Apple silicon (.dmg)";
+    if (/\.dmg$/i.test(n)) return "Intel (.dmg)";
+    if (/\.deb$/i.test(n)) return "Ubuntu / Debian (.deb)";
+    if (/\.AppImage$/i.test(n)) return "AppImage";
+    return n;
+  }
+
+  function build(app) {
+    var sec = document.createElement("section");
+    sec.className = "app";
+    sec.id = app.id;
+    var html = '<h2>' + esc(app.name) + '</h2><p class="tag">' + esc(app.tagline || "") + '</p>' +
+      '<div class="top"><a class="btn primary off" data-main href="#' + esc(app.id) + '">Loading…</a></div>' +
+      '<div class="meta" data-meta></div><div class="os">';
+    ["windows", "mac", "linux"].forEach(function (k) {
+      html += '<div class="card' + (k === me ? " me" : "") + '" data-os="' + k + '"><h3>' + NAMES[k] +
+        (k === me ? '<span class="pill">Your system</span>' : "") + '</h3><p>' + HINTS[k] + '</p><div class="links"></div></div>';
+    });
+    html += "</div>";
+    if (app.notes) {
+      html += '<details><summary>First time? How to open it</summary><div class="how">';
+      ["windows", "mac", "linux"].forEach(function (k) {
+        if (app.notes[k] && app.notes[k].length) html += "<h4>" + NAMES[k] + "</h4><ol><li>" + app.notes[k].join("</li><li>") + "</li></ol>";
+      });
+      html += "</div></details>";
+    }
+    sec.innerHTML = html;
+    return sec;
+  }
+
+  function fill(sec, app) {
+    var main = sec.querySelector("[data-main]"), meta = sec.querySelector("[data-meta]");
+    var all = "https://github.com/" + app.repo + "/releases";
+    function fallback() {
+      main.className = "btn primary"; main.href = all; main.textContent = "Open the downloads page";
+      meta.innerHTML = '<span class="err">Could not load the latest version just now.</span>';
+      sec.querySelectorAll(".links").forEach(function (b) { b.innerHTML = '<a class="btn" href="' + esc(all) + '" rel="noopener"><span>Open downloads</span><small>GitHub</small></a>'; });
+    }
+    fetch("https://api.github.com/repos/" + app.repo + "/releases?per_page=30", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (list) {
+        var rel = list.filter(function (r) { return !r.draft && !r.prerelease && String(r.tag_name).indexOf(app.tagPrefix || "") === 0; })[0];
+        var assets = rel && (rel.assets || []).filter(function (a) { return osOf(a.name); });
+        if (!assets || !assets.length) throw new Error("no release");
+        assets.forEach(function (a) {
+          var el = document.createElement("a");
+          el.className = "btn"; el.href = a.browser_download_url; el.rel = "noopener";
+          el.innerHTML = "<span>" + esc(label(a.name)) + "</span><small>" + size(a.size) + "</small>";
+          sec.querySelector('.card[data-os="' + osOf(a.name) + '"] .links').appendChild(el);
+        });
+        sec.querySelectorAll(".links").forEach(function (b) { if (!b.children.length) b.innerHTML = '<span class="meta">Not available in this version.</span>'; });
+        var pick = null;
+        if (me === "windows") pick = assets.filter(function (a) { return /\.exe$/i.test(a.name); })[0];
+        if (me === "linux") pick = assets.filter(function (a) { return /\.deb$/i.test(a.name); })[0] || assets.filter(function (a) { return /\.AppImage$/i.test(a.name); })[0];
+        main.className = "btn primary";
+        if (pick) { main.href = pick.browser_download_url; main.innerHTML = "Download for " + NAMES[me] + " <small>" + size(pick.size) + "</small>"; }
+        else { main.href = "#" + app.id; main.textContent = me === "mac" ? "Choose your Mac below ↓" : "Choose your system below ↓"; }
+        var d = new Date(rel.published_at);
+        meta.textContent = "Version " + String(rel.tag_name).slice((app.tagPrefix || "").length) + " · released " +
+          d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+      })
+      .catch(fallback);
+  }
+
+  var box = document.getElementById("apps");
+  fetch("apps.json", { cache: "no-cache" })
+    .then(function (r) { return r.json(); })
+    .then(function (apps) { apps.forEach(function (app) { var s = build(app); box.appendChild(s); fill(s, app); }); })
+    .catch(function () { box.innerHTML = '<p class="meta err">Could not load the list of apps.</p>'; });
+})();
+</script>
+</body>
+</html>
