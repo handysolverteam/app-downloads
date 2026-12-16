@@ -151,3 +151,29 @@ dialog::backdrop{background:rgba(0,0,0,.62);backdrop-filter:blur(3px)}
   .dlg-foot .btn{flex:1;justify-content:center}
 }
 @media(prefers-reduced-motion:reduce){.skel{animation:none}}
+
+/* ===== theme switch button ===== */
+.themebtn{width:36px;height:36px;padding:0;justify-content:center;flex:none}
+.logo{color:#fff}
+.btn.primary{color:#1a0a03}
+
+/* ===== light theme ===== */
+:root[data-theme="light"]{color-scheme:light;--bg:#f6f6f8;--panel:#ffffff;--panel2:#f1f1f4;--line:#e3e3e9;--text:#17171c;--muted:#5f5f6b;--accent2:#c2410c;--ok:#0b7a4b}
+[data-theme="light"] body{background:radial-gradient(1100px 520px at 50% -140px,#ffe7db 0%,var(--bg) 62%) no-repeat,var(--bg)}
+[data-theme="light"] .btn:hover{border-color:#c9c9d2}
+[data-theme="light"] .btn.primary{background:linear-gradient(180deg,#ff7a45,#ff5a1f);box-shadow:0 10px 24px -12px rgba(255,90,31,.8)}
+[data-theme="light"] .btn.danger,[data-theme="light"] .err,[data-theme="light"] .note.err,[data-theme="light"] .toast.err{color:#b42318}
+[data-theme="light"] .note.ok{color:#0b6b43}
+[data-theme="light"] .demo{background:#fff6d9;border-color:#ecd27a;color:#6f5200}
+[data-theme="light"] summary,[data-theme="light"] details ol{color:#2b2b33}
+[data-theme="light"] .app,[data-theme="light"] .item,[data-theme="light"] .panel{box-shadow:0 1px 2px rgba(20,20,35,.05),0 14px 34px -24px rgba(20,20,35,.3)}
+[data-theme="light"] .card{background:#fafafb}
+[data-theme="light"] .auth-card{box-shadow:0 24px 60px -30px rgba(20,20,35,.35)}
+[data-theme="light"] .field .hint{color:#73737f}
+[data-theme="light"] .os-chips span{color:#8b8b96}
+[data-theme="light"] .os-chips span.on{color:var(--ok)}
+[data-theme="light"] .switch input:not(:checked){background:#c9c9d2}
+[data-theme="light"] dialog{box-shadow:0 30px 80px -24px rgba(20,20,35,.45)}
+[data-theme="light"] dialog::backdrop{background:rgba(30,30,40,.4)}
+[data-theme="light"] .toast{background:#fff;box-shadow:0 10px 30px -12px rgba(20,20,35,.35)}
+[data-theme="light"] .skel{background:linear-gradient(90deg,#ececf0 25%,#f7f7f9 50%,#ececf0 75%);background-size:200% 100%}
