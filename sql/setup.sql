@@ -50,6 +50,12 @@ create policy "admins delete apps" on public.apps for delete to authenticated
 drop policy if exists "see own admin row" on public.admins;
 create policy "see own admin row" on public.admins for select to authenticated using (user_id = auth.uid());
 
+-- Table permissions (newer Supabase projects do not grant these automatically). The row rules above still decide who sees what.
+grant usage on schema public to anon, authenticated;
+grant select on public.apps to anon;
+grant select, insert, update, delete on public.apps to authenticated;
+grant select on public.admins to authenticated;
+
 -- First app (Clockwork). Replace the links with the real ones from the release, or edit it later in the admin screen.
 insert into public.apps (name, description, version, instructions, sort_order)
 select 'Clockwork', 'Time and screenshot tracking that keeps working offline and syncs when your internet is back.', '0.1.0',
