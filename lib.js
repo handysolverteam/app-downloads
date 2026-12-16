@@ -55,6 +55,29 @@ const demoSeed = () => [{
 const demoLoad = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || demoSeed(); } catch { return demoSeed(); } };
 const demoSave = (list) => localStorage.setItem(DEMO_KEY, JSON.stringify(list));
 
+
+/* ---------- password reset ---------- */
+/** True when this page was opened from the link in a password-reset email. */
+export const recoveryAtLoad = /type=recovery/.test(location.hash);
+/** An error passed back by Supabase in the address (for example an expired reset link). */
+export const authErrorAtLoad = (() => { const m = location.hash.match(/error_description=([^&]+)/); return m ? decodeURIComponent(m[1].replace(/\+/g, " ")) : null; })();
+export const clearHash = () => history.replaceState(null, "", location.pathname + location.search);
+
+/**
+ * Asks Supabase to email a reset link. Supabase only sends it when the email belongs to an existing user,
+ * and it never says whether it does, so the screen shows the same message either way.
+ */
+export async function sendReset(email) {
+  if (demo) return;
+  const { error } = await (await sb()).auth.resetPasswordForEmail(email, { redirectTo: location.origin + "/admin" });
+  if (error && /rate|limit|seconds|too many/i.test(error.message)) throw new Error("Too many requests. Please wait a few minutes and try again.");
+}
+export async function setNewPassword(password) {
+  if (demo) return;
+  const { error } = await (await sb()).auth.updateUser({ password });
+  if (error) throw new Error(error.message);
+}
+
 /* ---------- API used by the screens ---------- */
 const byOrder = (a, b) => (a.sort_order ?? 100) - (b.sort_order ?? 100) || String(a.name).localeCompare(String(b.name));
 
