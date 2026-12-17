@@ -42,18 +42,36 @@ const FILES = {
 // `like this` in the guide becomes a highlighted command or button name.
 const rich = (s) => s.split("`").map((part, i) => (i % 2 ? el("code", { text: part }) : part));
 
-const answers = (list) => el("dl", {}, list.flatMap(([q, a]) => [el("dt", { text: q }), el("dd", {}, rich(a))]));
+const answers = (list) => el("div", { class: "faq" }, list.map(([q, a]) => el("div", { class: "qa" }, el("h5", { text: q }), el("p", {}, rich(a)))));
 
-function guide() {
-  const systems = ["windows", "mac", "linux"].map((k) =>
-    el("details", { class: "sub", open: k === me },
-      el("summary", { text: NAMES[k] }),
-      el("h4", { text: "Install" }),
-      el("ol", {}, GUIDE[k].install.map((s) => el("li", {}, rich(s)))),
+// Always visible: one tab per system, the visitor's own selected first.
+function guide(id) {
+  const start = NAMES[me] ? me : "windows";
+  const keys = Object.keys(NAMES);
+  const panels = keys.map((k) =>
+    el("div", { class: "panel-os", role: "tabpanel", id: id + "-" + k, "aria-labelledby": id + "-tab-" + k, hidden: k !== start },
+      el("h4", { text: "Install in " + GUIDE[k].install.length + " steps" }),
+      el("ol", { class: "steps" }, GUIDE[k].install.map((s) => el("li", {}, el("span", {}, rich(s))))),
       GUIDE[k].prompts ? [el("h4", { text: GUIDE[k].promptsTitle }), answers(GUIDE[k].prompts)] : [],
       el("h4", { text: "If something goes wrong" }),
       answers(GUIDE[k].problems)));
-  return el("details", { class: "guide" }, el("summary", { text: "How to install, and fixes for common problems" }), systems);
+  const select = (k) => keys.forEach((other, i) => {
+    tabs[i].setAttribute("aria-selected", String(other === k));
+    tabs[i].tabIndex = other === k ? 0 : -1;
+    panels[i].hidden = other !== k;
+  });
+  const tabs = keys.map((k) => el("button", { type: "button", class: "tab", role: "tab", id: id + "-tab-" + k, "aria-controls": id + "-" + k, onclick: () => select(k),
+    onkeydown: (e) => {
+      const step = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0;
+      if (!step) return;
+      const next = (keys.indexOf(k) + step + keys.length) % keys.length;
+      select(keys[next]); tabs[next].focus();
+    } }, NAMES[k]));
+  select(start);
+  return el("div", { class: "guide", id },
+    el("h3", { text: "Install and help" }),
+    el("div", { class: "tabs", role: "tablist", "aria-label": "Your system" }, tabs),
+    panels);
 }
 
 function appSection(app) {
@@ -84,10 +102,11 @@ function appSection(app) {
   return el("section", { class: "app", id: app.id, "data-name": (app.name + " " + app.description).toLowerCase() },
     el("h2", { text: app.name }),
     el("p", { class: "tag", text: app.description }),
-    el("div", { class: "top" }, main),
+    el("div", { class: "top" }, main,
+      any && isClockwork ? el("button", { type: "button", class: "btn ghost", onclick: () => document.getElementById("help-" + app.id).scrollIntoView({ behavior: "smooth" }) }, "Install help ↓") : null),
     el("div", { class: "meta", text: app.version ? "Version " + app.version : "" }),
     any ? el("div", { class: "os" }, cards) : el("p", { class: "meta", text: "Downloads for this app will appear here soon." }),
-    any && isClockwork ? guide() : null,
+    any && isClockwork ? guide("help-" + app.id) : null,
     any && steps.length ? el("details", {}, el("summary", { text: isClockwork ? "Notes from your admin" : "First time? How to open it" }), el("ol", {}, steps.map((s) => el("li", { text: s })))) : null);
 }
 

@@ -130,6 +130,7 @@ async function showAdmin(admin) {
   const live = apps.filter((a) => a.published).length;
 
   const items = apps.map((a) => el("div", { class: "item" },
+    el("div", { class: "avatar", "aria-hidden": "true", text: (a.name || "?").trim().charAt(0).toUpperCase() }),
     el("div", { class: "info" },
       el("h3", {}, a.name, a.version ? el("span", { class: "ver", text: "v" + a.version }) : null,
         el("span", { class: "badge" + (a.published ? "" : " draft"), text: a.published ? "Published" : "Hidden" }),
