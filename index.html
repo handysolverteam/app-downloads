@@ -24,6 +24,7 @@
 </div>
 <script type="module">
 import { $, el, demo, listApps, safeUrl, detectOS } from "./lib.js";
+import { GUIDE } from "./guide.js";
 
 const me = detectOS();
 const NAMES = { windows: "Windows", mac: "macOS", linux: "Linux" };
@@ -37,6 +38,20 @@ const FILES = {
   mac: [["mac_arm_url", "Apple silicon (.dmg)"], ["mac_intel_url", "Intel (.dmg)"]],
   linux: [["linux_deb_url", "Ubuntu / Debian (.deb)"], ["linux_appimage_url", "AppImage"]],
 };
+
+// `like this` in the guide becomes a highlighted command or button name.
+const rich = (s) => s.split("`").map((part, i) => (i % 2 ? el("code", { text: part }) : part));
+
+function guide() {
+  const systems = ["windows", "mac", "linux"].map((k) =>
+    el("details", { class: "sub", open: k === me },
+      el("summary", { text: NAMES[k] }),
+      el("h4", { text: "Install" }),
+      el("ol", {}, GUIDE[k].install.map((s) => el("li", {}, rich(s)))),
+      el("h4", { text: "If something goes wrong" }),
+      el("dl", {}, GUIDE[k].problems.flatMap(([q, a]) => [el("dt", { text: q }), el("dd", {}, rich(a))]))));
+  return el("details", { class: "guide" }, el("summary", { text: "How to install, and fixes for common problems" }), systems);
+}
 
 function appSection(app) {
   const any = Object.values(FILES).flat().some(([f]) => safeUrl(app[f]));
@@ -59,14 +74,18 @@ function appSection(app) {
       el("div", { class: "links" }, links.length ? links : el("span", { class: "meta", text: "Not available yet." })));
   });
 
-  const steps = String(app.instructions || "").split("\n").map((s) => s.trim()).filter(Boolean);
+  const isClockwork = app.app_key === "clockwork";
+  // The first seeded text told Mac users to right-click and Open, which no longer works; the guide replaces it.
+  const notes = isClockwork && /right-click the app, Open/.test(app.instructions) ? "" : app.instructions;
+  const steps = String(notes || "").split("\n").map((s) => s.trim()).filter(Boolean);
   return el("section", { class: "app", id: app.id, "data-name": (app.name + " " + app.description).toLowerCase() },
     el("h2", { text: app.name }),
     el("p", { class: "tag", text: app.description }),
     el("div", { class: "top" }, main),
     el("div", { class: "meta", text: app.version ? "Version " + app.version : "" }),
     any ? el("div", { class: "os" }, cards) : el("p", { class: "meta", text: "Downloads for this app will appear here soon." }),
-    any && steps.length ? el("details", {}, el("summary", { text: "First time? How to open it" }), el("ol", {}, steps.map((s) => el("li", { text: s })))) : null);
+    any && isClockwork ? guide() : null,
+    any && steps.length ? el("details", {}, el("summary", { text: isClockwork ? "Notes from your admin" : "First time? How to open it" }), el("ol", {}, steps.map((s) => el("li", { text: s })))) : null);
 }
 
 async function main() {
