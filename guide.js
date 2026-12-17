@@ -19,6 +19,14 @@ export const GUIDE = {
     ],
   },
   mac: {
+    promptsTitle: "Messages and settings you may see while using it",
+    prompts: [
+      ["\"Clockwork would like to record this computer's screen\"", "This is needed for screenshots while your timer runs. Click `Open System Settings`, turn on Clockwork under `Screen & System Audio Recording`, then choose `Quit & Reopen`."],
+      ["A reminder that Clockwork can access your screen or bypass the private window picker", "Newer macOS versions repeat this from time to time. Click the button that keeps allowing it, such as `Continue to Allow`."],
+      ["\"Clockwork wants to use your confidential information stored in … Safe Storage in your keychain\"", "Clockwork uses this to protect the work saved on your Mac while you are offline. Type your Mac login password and click `Always Allow`. It can appear again after an update."],
+      ["\"Clockwork would like to send you notifications\"", "Click `Allow`. To change it later: `System Settings`, `Notifications`, `Clockwork`."],
+      ["A purple or orange dot, or a screen recording icon, in the menu bar", "That is macOS showing your screen is being shared. It is expected while your timer runs, and stops when you stop the timer."],
+    ],
     install: [
       "Pick the right file: Apple menu, `About This Mac`. \"Chip: Apple M…\" means Apple silicon; \"Processor: Intel\" means Intel.",
       "Open the .dmg and drag Clockwork into `Applications`.",

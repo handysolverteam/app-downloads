@@ -42,14 +42,17 @@ const FILES = {
 // `like this` in the guide becomes a highlighted command or button name.
 const rich = (s) => s.split("`").map((part, i) => (i % 2 ? el("code", { text: part }) : part));
 
+const answers = (list) => el("dl", {}, list.flatMap(([q, a]) => [el("dt", { text: q }), el("dd", {}, rich(a))]));
+
 function guide() {
   const systems = ["windows", "mac", "linux"].map((k) =>
     el("details", { class: "sub", open: k === me },
       el("summary", { text: NAMES[k] }),
       el("h4", { text: "Install" }),
       el("ol", {}, GUIDE[k].install.map((s) => el("li", {}, rich(s)))),
+      GUIDE[k].prompts ? [el("h4", { text: GUIDE[k].promptsTitle }), answers(GUIDE[k].prompts)] : [],
       el("h4", { text: "If something goes wrong" }),
-      el("dl", {}, GUIDE[k].problems.flatMap(([q, a]) => [el("dt", { text: q }), el("dd", {}, rich(a))]))));
+      answers(GUIDE[k].problems)));
   return el("details", { class: "guide" }, el("summary", { text: "How to install, and fixes for common problems" }), systems);
 }
 
