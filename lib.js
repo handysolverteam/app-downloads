@@ -50,7 +50,7 @@ const demoSeed = () => [{
   version: "0.1.0", windows_url: "https://example.com/Clockwork-0.1.0-win-x64.exe", mac_arm_url: "https://example.com/Clockwork-0.1.0-mac-arm64.dmg",
   mac_intel_url: "https://example.com/Clockwork-0.1.0-mac-x64.dmg", linux_deb_url: "https://example.com/Clockwork-0.1.0-linux-amd64.deb",
   linux_appimage_url: null, instructions: "Run the installer and sign in with your Clockwork account.\nOn Windows, if you see \"Windows protected your PC\", click More info, then Run anyway.",
-  published: true, sort_order: 10,
+  published: true, sort_order: 10, app_key: "clockwork", force_update: false,
 }];
 const demoLoad = () => { try { return JSON.parse(localStorage.getItem(DEMO_KEY)) || demoSeed(); } catch { return demoSeed(); } };
 const demoSave = (list) => localStorage.setItem(DEMO_KEY, JSON.stringify(list));
@@ -125,6 +125,8 @@ function clean(app) {
     if (v && !safeUrl(v)) throw new Error("Links must start with https://");
     out[k] = v || null;
   }
+  // Only sent when the form showed the switch, so saving still works before sql/force-update.sql has been run.
+  if (app.force_update !== undefined) out.force_update = !!app.force_update;
   if (!out.name) throw new Error("Give the app a name.");
   return out;
 }

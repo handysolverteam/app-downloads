@@ -132,7 +132,8 @@ async function showAdmin(admin) {
   const items = apps.map((a) => el("div", { class: "item" },
     el("div", { class: "info" },
       el("h3", {}, a.name, a.version ? el("span", { class: "ver", text: "v" + a.version }) : null,
-        el("span", { class: "badge" + (a.published ? "" : " draft"), text: a.published ? "Published" : "Hidden" })),
+        el("span", { class: "badge" + (a.published ? "" : " draft"), text: a.published ? "Published" : "Hidden" }),
+        a.force_update ? el("span", { class: "badge", text: "Update required" }) : null),
       el("p", { class: "desc", text: a.description || "No description yet." })),
     el("div", { class: "os-chips" },
       el("span", { class: hasAny(a, "windows_url") ? "on" : "", text: "Windows" }),
@@ -180,6 +181,10 @@ function edit(app) {
   f.published = el("input", { type: "checkbox" }); f.published.checked = !!a.published;
   f.sort_order = el("input", { type: "number", value: String(a.sort_order ?? 100) });
 
+  // Only the desktop app's own row has this (see sql/force-update.sql).
+  const canForce = !!a.app_key && a.force_update !== undefined;
+  if (canForce) { f.force_update = el("input", { type: "checkbox" }); f.force_update.checked = !!a.force_update; }
+
   const err = el("div"); const save = el("button", { class: "btn primary", type: "submit", text: app ? "Save changes" : "Add app" });
   const form = el("form", {},
     el("div", { class: "dlg-head" }, el("h2", { text: app ? "Edit " + app.name : "Add an app" }), el("button", { class: "x", type: "button", text: "×", "aria-label": "Close", onclick: () => dlg.close() })),
@@ -192,6 +197,8 @@ function edit(app) {
         el("p", { class: "muted", style: "font-size:12.5px;margin:10px 0 0", text: "Leave a link empty if that system is not supported. Links must start with https://" })),
       el("div", { class: "sec" }, el("h4", { text: "First-time steps" }),
         area("instructions", "Steps for opening the app", 5, "One step per line. Shown under “First time? How to open it”.")),
+      canForce ? el("div", { class: "sec" }, el("h4", { text: "Updates" }),
+        el("label", { class: "switch" }, f.force_update, el("span", {}, "Require the latest version", el("small", { text: "Older desktop apps are blocked until the user updates" })))) : null,
       el("div", { class: "sec" }, el("h4", { text: "Visibility" }), el("div", { class: "grid2" },
         el("label", { class: "switch" }, f.published, el("span", {}, "Show on the public page", el("small", { text: "Switch off to hide without deleting" }))),
         field("Order on the page", f.sort_order, "Smaller numbers come first.")))),

@@ -65,5 +65,12 @@ Linux: sudo apt install ./Clockwork-*.deb  (or make the AppImage executable and 
 Sign in with your Clockwork account.', 10
 where not exists (select 1 from public.apps where name = 'Clockwork');
 
+-- "Require the latest version" switch. app_key tells the desktop app which row is its own.
+alter table public.apps add column if not exists app_key text unique;
+alter table public.apps add column if not exists force_update boolean not null default false;
+update public.apps set app_key = 'clockwork'
+where id = (select id from public.apps where name = 'Clockwork' order by sort_order limit 1)
+  and not exists (select 1 from public.apps where app_key = 'clockwork');
+
 -- AFTER you create the admin user (Authentication -> Users -> Add user, with email + password), make it an admin:
 --   insert into public.admins (user_id) select id from auth.users where email = 'ADMIN-EMAIL-HERE';
