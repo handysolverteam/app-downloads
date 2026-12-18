@@ -43,8 +43,8 @@ export const GUIDE = {
   },
   linux: {
     install: [
-      "Ubuntu or Debian (recommended): download the .deb, then in a terminal run `cd ~/Downloads` and `sudo apt install ./Clockwork-*-linux-amd64.deb`",
-      "Other systems: download the AppImage, run `chmod +x Clockwork-*.AppImage`, then `./Clockwork-*.AppImage`",
+      "Ubuntu or Debian (recommended): download the .deb, then in a terminal run `cd ~/Downloads` and `sudo apt install ./Clockwork*.deb`",
+      "Other systems: download the AppImage, run `chmod +x Clockwork*.AppImage`, then `./Clockwork*.AppImage`",
       "Open Clockwork, sign in, and when you clock in choose your screen and click `Share`.",
     ],
     problems: [
